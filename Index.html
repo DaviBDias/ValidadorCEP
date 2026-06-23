@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulário CEP</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    fieldset {
+      display: flex;
+      flex-direction: column;
+      padding: 15px 10%;
+      gap: 5px;
+    }
+
+    fieldset label {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .linha {
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .linha input {
+      padding: 4px 15px;
+    }
+  </style>
+</head>
+
+<body>
+  <form action="" onSubmit="">
+    <fieldset>
+      <legend>Endereço</legend>
+      <label for="cep">CEP:
+        <input type="text" name="cep" id="cep" placeholder="00000000" autofocus oninput="buscarPorCep()" /></label>
+      <input type="button" onclick="buscarPorCep()" value="Buscar" />
+      <label for="estado">Estado:
+        <input type="text" name="estado" id="estado" placeholder="RS" class="endereco" disabled /></label>
+      <label for="cidade">Cidade:
+        <input type="text" name="cidade" id="cidade" placeholder="Erechim" class="endereco" disabled /></label>
+      <label for="bairro">Bairro:
+        <input type="text" name="bairro" id="bairro" placeholder="Centro" class="endereco" disabled /></label>
+      <label for="rua">Rua:
+        <input type="text" name="rua" id="rua" placeholder="Av. Maurício Cardoso" class="endereco" disabled /></label>
+      <label for="numero">Número:
+        <input type="text" name="numero" id="numero" placeholder="159" class="endereco" disabled /></label>
+      <label for="comp1">Complemento:
+        <input type="text" name="comp1" id="comp1" placeholder="Apto 201" class="endereco" disabled /></label>
+      <div class="linha">
+        <input type="reset" value="Limpar" />
+        <input type="submit" value="Enviar" />
+      </div>
+    </fieldset>
+  </form>
+  <script>
+    function liberaEndereco() {
+      const campos = document.querySelectorAll(".endereco");
+      for (campo of campos) {
+        campo.disabled = false;
+      }
+    }
+    function bloqueiaEndereco() {
+      const campos = document.querySelectorAll(".endereco");
+      for (campo of campos) {
+        campo.disabled = true;
+      }
+    }
+    async function buscarPorCep() {
+      bloqueiaEndereco();
+      const cep = document.querySelector("#cep").value;
+      if (cep.length != 8) {
+        console.log("Erro! Cep inválido! Um CEP é composto de 8 números!");
+      } else if (Number.isNaN(parseInt(cep))) {
+        console.log("Erro! Cep inválido! Digite apenas os números!");
+      } else {
+        const response = await fetch(
+          "https://viacep.com.br/ws/" + cep + "/json/"
+        );
+        console.log(response.status);
+        const dados = await response.json();
+        if (dados.erro) {
+          console.log("Erro! CEP inexistente! Verifique o número digitado!");
+        } else {
+          liberaEndereco();
+          const estado = document.querySelector("#estado");
+          estado.value = dados.uf;
+          const cidade = document.querySelector("#cidade");
+          cidade.value = dados.localidade;
+          const bairro = document.querySelector("#bairro");
+          bairro.value = dados.bairro;
+          const rua = document.querySelector("#rua");
+          rua.value = dados.logradouro;
+        }
+      }
+      return false;
+    }
+  </script>
+</body>
+
+</html>
